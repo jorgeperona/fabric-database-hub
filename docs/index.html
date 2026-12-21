@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía de adaptación del laboratorio de Azure SQL Database watcher a Fabric Database Hub.">
+  <meta name="theme-color" content="#111827">
+  <title>Fabric Database Hub · Laboratorio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111827;
+      color: #e5e7eb;
+      line-height: 1.65;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    a { color: #93c5fd; }
+
+    a:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(100% - 2rem, 920px);
+      margin-inline: auto;
+    }
+
+    header {
+      padding: clamp(3rem, 9vw, 7rem) 0 3rem;
+      background: radial-gradient(ellipse at top left, #1d4ed8 0, transparent 56%), #111827;
+    }
+
+    .eyebrow {
+      color: #bfdbfe;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: .5rem 0 1rem;
+      color: #fff;
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      line-height: 1.05;
+    }
+
+    .lead {
+      max-width: 700px;
+      margin: 0;
+      color: #d1d5db;
+      font-size: 1.2rem;
+    }
+
+    main { padding: 2rem 0 4rem; }
+
+    section {
+      margin: 1.5rem 0;
+      padding: clamp(1.25rem, 4vw, 2rem);
+      border: 1px solid #374151;
+      border-radius: 1rem;
+      background: #1f2937;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #fff;
+      font-size: 1.5rem;
+    }
+
+    .notice {
+      border-left: 4px solid #fbbf24;
+      background: #292524;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-top: 1.5rem;
+    }
+
+    .button {
+      display: inline-block;
+      padding: .65rem 1rem;
+      border: 1px solid #60a5fa;
+      border-radius: .5rem;
+      color: #eff6ff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .button:hover { background: #1e3a8a; }
+
+    ol { padding-left: 1.4rem; }
+    li + li { margin-top: .65rem; }
+
+    footer {
+      padding: 1.5rem 0 2.5rem;
+      border-top: 1px solid #374151;
+      color: #9ca3af;
+      font-size: .95rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow">Laboratorio · Microsoft Fabric</div>
+      <h1>Fabric Database Hub</h1>
+      <p class="lead">Adaptación del laboratorio de Azure SQL Database watcher para explorar bases de datos y su monitorización desde Database Hub.</p>
+      <div class="links">
+        <a class="button" href="https://learn.microsoft.com/es-es/fabric/database/hub/overview">Documentación de Database Hub</a>
+        <a class="button" href="https://learn.microsoft.com/es-es/fabric/database/hub/monitor-sql">Supervisar bases de datos SQL</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="notice" aria-labelledby="cambio">
+      <h2 id="cambio">Un cambio de enfoque, no una migración directa</h2>
+      <p>Azure SQL Database watcher ya no es la tecnología objetivo de este laboratorio. Fabric Database Hub tiene sus propios requisitos y capacidades: no presupongas que las configuraciones, los datos de telemetría o los pasos del watcher anterior se trasladan tal cual.</p>
+      <p>Database Hub está en versión preliminar según la documentación actual. La disponibilidad de vistas y métricas depende del tipo de recurso y puede cambiar; comprueba el alcance más reciente antes de cada sesión.</p>
+    </section>
+
+    <section aria-labelledby="recorrido">
+      <h2 id="recorrido">Recorrido del laboratorio</h2>
+      <ol>
+        <li>Consulta los requisitos oficiales de acceso y habilitación de Database Hub en tu tenant.</li>
+        <li>Localiza un recurso SQL compatible y verifica qué información de rendimiento ofrece el hub para ese recurso.</li>
+        <li>Cuando estén disponibles los materiales de carga, genera actividad controlada en una base de datos aislada.</li>
+        <li>Compara el intervalo de actividad con lo que muestra Database Hub y contrasta tus conclusiones con la documentación.</li>
+      </ol>
+      <p>Los scripts SQL y los planes de carga aún no forman parte de este repositorio; se incorporarán conforme avance la adaptación del laboratorio.</p>
+    </section>
+
+    <section aria-labelledby="seguridad">
+      <h2 id="seguridad">Seguridad del entorno</h2>
+      <p>Usa una base de datos no productiva. Las pruebas de carga pueden provocar bloqueos, degradar el servicio y generar costes. No ejecutes cargas de laboratorio en producción ni cambies permisos o configuraciones sin autorización.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Consulta siempre la <a href="https://learn.microsoft.com/es-es/fabric/database/hub/overview">documentación oficial de Microsoft Fabric Database Hub</a> para conocer los requisitos y las funciones disponibles actualmente.</p>
+    </div>
+  </footer>
+</body>
+</html>
