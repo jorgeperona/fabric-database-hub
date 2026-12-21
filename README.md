@@ -1,4 +1,4 @@
-# Azure SQL Database watcher | Demo en directo
+# Azure SQL telemetry | Demo en directo
 
 ### De la carga al diagnóstico: observa lo que ocurre dentro de tu base de datos.
 
@@ -6,7 +6,7 @@
 [![Laboratorio SQL](https://img.shields.io/badge/LABORATORIO-T--SQL-6366f1?style=for-the-badge)](sql/README.md)
 [![Pruebas de carga](https://img.shields.io/badge/CARGA-JMeter-f59e0b?style=for-the-badge)](loadtesting/README.md)
 
-Material para una sesión práctica sobre **Azure SQL Database watcher**: provoca bloqueos, genera contención y relaciona lo que ejecutas con lo que muestra la monitorización.
+Material para una sesión práctica de telemetría de Azure SQL: provoca bloqueos, genera contención y analiza las señales en **Azure Data Explorer (ADX)**. La arquitectura utiliza **Azure Event Hubs** como intermediario para transportar las métricas de Azure Monitor.
 
 > **Solo en laboratorio.** Los scripts modifican datos y pueden provocar bloqueos, consumo de recursos y costes. Los scripts de creación de tablas eliminan los datos de las tablas de demostración existentes. Nunca ejecutes estas pruebas en producción.
 
@@ -37,9 +37,15 @@ El entorno de la sesión utiliza **dos servidores lógicos de Azure SQL**, `SQLS
 | `SQLServer01` | Una base de datos de laboratorio | AdventureWorksLT |
 | `SQLServer02` | Una base de datos de laboratorio | AdventureWorksLT |
 
-Las bases de datos de `SQLServer01` y `SQLServer02` se añadirán como destinos a **Azure SQL Database watcher**. El watcher recopilará su telemetría y la almacenará en una base de datos de un **clúster de Azure Data Explorer (ADX)**, del que depende la monitorización de este laboratorio. ADX almacena los datos de monitorización, no las bases de datos AdventureWorksLT.
+La arquitectura prevista exporta las métricas de cada base de datos a través de Azure Monitor y Event Hubs para su ingesta y análisis en ADX:
 
-Prepara primero el clúster ADX y su base de datos de almacenamiento; después configura el watcher con ese almacén, añade ambos destinos SQL y verifica la conectividad y los permisos de recopilación e ingestión antes de generar carga.
+```text
+Azure SQL Database → Diagnostic settings → Event Hubs → Azure Data Explorer
+```
+
+Sigue la [guía de configuración de telemetría con Event Hubs y ADX](docs/telemetria-azure-sql-event-hubs-adx.md) para crear el Event Hub, configurar el envío y validar la ingesta. La guía cubre una base de datos individual; repite la configuración de diagnóstico para la segunda. El repositorio no despliega los recursos ni configura la canalización. ADX almacena telemetría, no las bases de datos AdventureWorksLT.
+
+La configuración inicial exporta métricas; no incluye por sí sola el detalle de consultas, esperas, bloqueos ni gráficos de deadlock. Algunas guías y diagramas existentes describen una arquitectura anterior y deben adaptarse al esquema de la nueva telemetría.
 
 **`SalesLT` es un esquema dentro de cada base de datos**, no un servidor ni una base de datos. Por ejemplo, `SalesLT.Customer` identifica la tabla `Customer` del esquema `SalesLT`. AdventureWorksLT ya incluye este esquema y las tablas de ejemplo usadas por JMeter; los scripts SQL del repositorio añaden tablas y procedimientos de estrés al mismo esquema.
 
@@ -49,7 +55,7 @@ Configura cada conexión y plan JMeter con el endpoint real del servidor elegido
 
 - Prepara la topología anterior con bases de datos de pruebas aisladas y datos de ejemplo AdventureWorksLT, con permisos para crear tablas y procedimientos.
 - Abre SSMS o VS Code con la extensión MSSQL y prepara **varias conexiones independientes**.
-- Configura previamente Database watcher y comprueba que puedes consultar su monitorización. Este repositorio **no despliega Azure ni configura el watcher**.
+- Configura manualmente Event Hubs, Diagnostic settings y ADX siguiendo la [guía de telemetría](docs/telemetria-azure-sql-event-hubs-adx.md); comprueba la conectividad, los permisos y la ingesta antes de generar carga.
 - Para JMeter, sigue sus [requisitos específicos](loadtesting/README.md); las tablas del laboratorio de estrés no sustituyen a las tablas AdventureWorks que consultan esos planes.
 
 ### 2. Instala el laboratorio
@@ -84,6 +90,7 @@ Registra una línea base antes de generar carga. Empieza con pocas iteraciones y
 | Material | Contenido |
 |---|---|
 | [Laboratorio SQL](sql/README.md) · [English](sql/README.en.md) | Preparación, escenarios, observación y limpieza |
+| [Telemetría con Event Hubs y ADX](docs/telemetria-azure-sql-event-hubs-adx.md) | Configuración manual, permisos y validación de la ingesta |
 | [Azure SRE Agent](sre-agent/README.md) | Configuración local, baseline de ADX e instrucciones de análisis de anomalías |
 | [Tablas](sql/CreateTable/README.md) | Datos iniciales y restablecimiento |
 | [Procedimientos](sql/StoredProcedure/README.md) | Parámetros, comportamiento y limitaciones |
@@ -98,12 +105,12 @@ La portada está en [`docs/index.html`](docs/index.html), con estilos propios, d
 
 ### Contenido de la presentación
 
-La web integra las **diapositivas 5 a 15** de la presentación de Data Saturday 2026 como contenido HTML accesible, no como imágenes:
+La web presenta contenido HTML accesible sobre la arquitectura objetivo y adapta las diapositivas de Azure SRE Agent de la presentación de Data Saturday 2026:
 
-- **5–11 · Database watcher:** alcance, arquitectura, destinos SQL, data store, límites, costes, conectividad, identidad y permisos.
+- **Event Hubs:** comunicación entre Azure Monitor y ADX, capacidad, costes, conectividad y permisos.
 - **12–15 · Azure SRE Agent:** gestión de incidentes, ciclo de detección y diagnóstico, mitigación, memoria, capacidades y límites.
 
-Se aclaran las simplificaciones de la presentación sobre el número de destinos por watcher, los costes asociados y la diferencia entre respuesta a incidentes y monitorización APM. La web enlaza la documentación oficial y avisa de la retirada de Database watcher anunciada para el 30 de abril de 2027. El PowerPoint original no se publica como parte del sitio.
+La canalización mediante Event Hubs requiere configuración manual; el repositorio no la despliega. Algunas guías y diagramas todavía describen la arquitectura anterior. El PowerPoint original no se publica como parte del sitio.
 
 ### Publicación y personalización
 
@@ -129,7 +136,7 @@ Con 25 años de experiencia en el ecosistema Microsoft, comparte conocimientos s
 
 ## Para seguir explorando
 
-- [Introducción a Database watcher](https://learn.microsoft.com/azure/azure-sql/database-watcher-overview)
+- [Introducción a Azure Event Hubs](https://learn.microsoft.com/azure/event-hubs/event-hubs-about)
 - [Documentación de Azure Load Testing](https://learn.microsoft.com/azure/app-testing/load-testing/overview-what-is-azure-load-testing)
 
 **Prepara → provoca → observa → explica.** Y deja el entorno limpio al terminar.

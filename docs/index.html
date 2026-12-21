@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Database watcher y Azure SRE Agent: arquitectura, conectividad y gestión de incidentes. Laboratorio de bloqueos, deadlocks y carga con SQL y JMeter.">
+  <meta name="description" content="Laboratorio de telemetría Azure SQL: envío a Azure Data Explorer mediante Event Hubs, Azure SRE Agent y pruebas de carga con SQL y JMeter.">
   <meta name="theme-color" content="#080e20">
-  <title>Azure SQL Database watcher · Laboratorio en directo</title>
+  <title>Azure SQL telemetry · Laboratorio en directo</title>
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
-    <a class="brand" href="./" aria-label="Inicio del laboratorio"><span class="brand-icon" aria-hidden="true">DB</span> SQL / WATCHER<span class="brand-dot" aria-hidden="true"></span></a>
+    <a class="brand" href="./" aria-label="Inicio del laboratorio"><span class="brand-icon" aria-hidden="true">DB</span> SQL / TELEMETRÍA<span class="brand-dot" aria-hidden="true"></span></a>
     <nav aria-label="Navegación principal">
-      <a href="#database-watcher">Database watcher</a>
+      <a href="#event-hubs">Event Hubs</a>
       <a href="#sre-agent">SRE Agent</a>
       <a href="#escenarios">Escenarios</a>
       <a href="#laboratorio">Laboratorio</a>
@@ -28,7 +28,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> LABORATORIO / DEMO EN DIRECTO</p>
         <h1 id="hero-title">Tu base de datos<br>tiene algo que<br><span class="gradient-text">contarte.</span></h1>
-        <p class="hero-description">Provoca el bloqueo. Encuentra la señal. Explica la causa.<br>Explora <strong>Azure SQL Database watcher</strong> y descubre cómo <strong>Azure SRE Agent</strong> ayuda a investigar incidentes.</p>
+        <p class="hero-description">Provoca el bloqueo. Encuentra la señal. Explica la causa.<br>Explora el envío de telemetría mediante <strong>Event Hubs</strong> a <strong>Azure Data Explorer</strong> y cómo <strong>Azure SRE Agent</strong> ayuda a investigar incidentes.</p>
         <div class="actions">
           <a class="button button-primary" href="#laboratorio">Empezar el laboratorio <span aria-hidden="true">→</span></a>
           <a class="button button-secondary" href="https://github.com/jorgeperona/AzureDbWatcher-Demo">Ver el código <span aria-hidden="true">↗</span></a>
@@ -64,72 +64,60 @@
       <span><b>04</b> Explica</span>
     </div>
 
-    <section id="database-watcher" class="section" aria-labelledby="watcher-title" data-slide="5">
-      <div class="section-heading"><p class="eyebrow">LA SESIÓN / DIAPOSITIVAS 5–11</p><h2 id="watcher-title">Database watcher.<br><span class="gradient-text">De las consultas a la visibilidad.</span></h2><p>El contenido de la presentación, adaptado a la web: qué monitoriza, cómo recopila los datos y qué necesitas para conectarlo.</p></div>
-      <article class="topic-panel" data-slide="6">
-        <span class="card-number">06 / QUÉ ES · PREVIEW</span>
-        <h3>Una vista unificada de tu entorno Azure SQL</h3>
-        <p>Una solución administrada de monitorización para consultar la configuración, el estado y el rendimiento de Azure SQL Database y Azure SQL Managed Instance.</p>
-        <ul class="content-list">
-          <li><strong>Azure SQL Database:</strong> bases de datos individuales, elastic pools e Hyperscale.</li>
-          <li><strong>Réplicas:</strong> secundarias de solo lectura y alta disponibilidad, georréplicas y named replicas de Hyperscale, según el tipo de destino compatible.</li>
-          <li><strong>Visualización:</strong> paneles unificados y análisis personalizados con Power BI o Grafana sobre los datos recopilados.</li>
-          <li><strong>Alcance de la presentación:</strong> Azure Arc y SQL Server en máquinas virtuales se mencionan como posibilidades futuras, no como soporte disponible ni comprometido.</li>
-        </ul>
+    <aside class="session-note"><strong>Actualización de arquitectura:</strong> Azure SQL Database watcher está deprecado. La arquitectura objetivo envía telemetría a Azure Data Explorer (ADX) mediante Event Hubs; el repositorio no configura automáticamente esta canalización. Las guías y diagramas que mencionan watcher describen el flujo anterior.</aside>
+
+    <section id="event-hubs" class="section" aria-labelledby="event-hubs-title">
+      <span id="database-watcher"></span>
+      <div class="section-heading"><p class="eyebrow">TELEMETRÍA / ARQUITECTURA OBJETIVO</p><h2 id="event-hubs-title">Azure Event Hubs.<br><span class="gradient-text">El puente hacia el análisis.</span></h2><p>Un intermediario de eventos entre las métricas de Azure SQL Database y el almacén analítico en Azure Data Explorer.</p></div>
+      <article class="topic-panel">
+        <span class="card-number">01 / FUNCIÓN</span>
+        <h3>Recibe y entrega la telemetría</h3>
+        <p>Event Hubs recibe los eventos exportados por Azure Monitor, los conserva temporalmente y permite que ADX los lea para su ingesta. No consulta las bases de datos SQL ni analiza los datos: Diagnostic settings selecciona la telemetría y ADX la almacena y consulta con KQL.</p>
       </article>
-      <article class="topic-panel" data-slide="7">
-        <span class="card-number">07 / ARQUITECTURA</span>
-        <h3>Tres piezas, un flujo de datos</h3>
-        <ol class="architecture-flow" aria-label="Flujo de recopilación de Database watcher">
-          <li><span>01 / SQL TARGETS</span><h4>Los destinos</h4><p>Bases de datos, pools e instancias que quieres monitorizar.</p></li>
-          <li><span>02 / WATCHER</span><h4>El recopilador remoto</h4><p>Ejecuta consultas T-SQL sobre más de 70 vistas de catálogo y DMV. Transforma los resultados en datasets.</p></li>
-          <li><span>03 / DATA STORE</span><h4>El almacén analítico</h4><p>Azure Data Explorer o Real-Time Analytics de Microsoft Fabric. Almacena y permite analizar los datasets con KQL.</p></li>
+      <article class="topic-panel">
+        <span class="card-number">02 / ARQUITECTURA</span>
+        <h3>De la base de datos a la consulta</h3>
+        <ol class="architecture-flow" aria-label="Flujo de telemetría mediante Event Hubs">
+          <li><span>01 / AZURE SQL + MONITOR</span><h4>Exportar</h4><p>Diagnostic settings envía las métricas seleccionadas de cada base de datos SQL al Event Hub.</p></li>
+          <li><span>02 / EVENT HUBS</span><h4>Comunicar</h4><p>El Event Hub recibe los eventos y los conserva durante el periodo de retención configurado.</p></li>
+          <li><span>03 / DATA EXPLORER</span><h4>Ingerir y analizar</h4><p>Una conexión de datos de ADX consume los eventos, los ingiere en una tabla y permite consultarlos con KQL.</p></li>
         </ol>
       </article>
       <div class="topic-grid">
-        <article class="topic-panel" data-slide="8">
-          <span class="card-number">08 / LÍMITES Y REQUISITOS</span><h3>Planifica antes de conectar</h3>
+        <article class="topic-panel">
+          <span class="card-number">03 / CAPACIDAD Y RETENCIÓN</span><h3>Una configuración para el laboratorio</h3>
           <ul class="content-list">
-            <li>Watcher, destinos y almacén deben pertenecer al mismo tenant de Microsoft Entra ID.</li>
-            <li>Comprueba las regiones disponibles durante la preview.</li>
-            <li><strong>20 watchers por suscripción</strong> y hasta <strong>100 SQL targets por watcher</strong>, según la documentación consultada.</li>
-            <li>Las réplicas monitorizadas cuentan como destinos independientes.</li>
+            <li>El nivel Basic puede servir para empezar con poco tráfico; verifica la capacidad con la carga real.</li>
+            <li>Basic admite un único grupo de consumidores y una retención máxima de un día. Reserva <code>$Default</code> para la conexión de ADX.</li>
+            <li>Para más consumidores, más retención o Private Link, considera Standard u otro nivel compatible.</li>
           </ul>
-          <p class="section-note">Aclaración de la diapositiva: no se necesita un watcher por destino. Un watcher puede recopilar datos de múltiples SQL targets. Los límites de preview pueden cambiar.</p>
         </article>
-        <article class="topic-panel" data-slide="9">
-          <span class="card-number">09 / COSTES</span><h3>El watcher es gratuito.<br>Su entorno puede no serlo.</h3>
+        <article class="topic-panel">
+          <span class="card-number">04 / CONECTIVIDAD Y COSTES</span><h3>Planifica el recorrido</h3>
           <ul class="content-list">
-            <li>Sin coste por watcher ni por los dashboards del servicio.</li>
-            <li>Presupuesta el data store: Azure Data Explorer o la capacidad y el consumo de Fabric.</li>
-            <li>En la misma región no se añade el coste de transferencia entre regiones; en regiones distintas puede haber tráfico de salida facturable.</li>
-            <li>También pueden aplicar costes de Key Vault y de las alertas configuradas.</li>
+            <li>El Event Hub debe estar en la misma región que la base de datos SQL; preferiblemente, también el clúster ADX.</li>
+            <li>Basic no admite Private Link ni firewall IP. Comprueba los requisitos de red antes de elegir el nivel.</li>
+            <li>Presupuesta Event Hubs, ADX y los posibles costes de red y telemetría; monitoriza el tráfico y las limitaciones de capacidad.</li>
           </ul>
-          <p class="section-note">El mensaje «solo pagas el datastore» de la presentación es una simplificación: revisa todos los componentes de tu despliegue.</p>
         </article>
-        <article class="topic-panel" data-slide="10">
-          <span class="card-number">10 / CONECTIVIDAD</span><h3>Pública o privada.<br>Siempre controlada.</h3>
+        <article class="topic-panel">
+          <span class="card-number">05 / IDENTIDAD Y PERMISOS</span><h3>Protege cada conexión</h3>
           <ul class="content-list">
-            <li><strong>Pública:</strong> reglas de firewall basadas en IP para permitir la conexión.</li>
-            <li><strong>SQL Managed Instance:</strong> habilita el endpoint público y configura la regla NSG de entrada TCP <code>3342</code> con origen <code>AzureCloud</code>, si usas esta modalidad.</li>
-            <li><strong>Privada:</strong> managed private endpoints hacia los SQL targets; esta ruta tiene prioridad cuando está configurada.</li>
-            <li>También puedes usar conectividad privada con Azure Data Explorer para proteger el recorrido hasta el almacén.</li>
+            <li>Azure Monitor utiliza una política de acceso del namespace con permisos <strong>Manage</strong>, <strong>Send</strong> y <strong>Listen</strong>.</li>
+            <li>La conexión de ADX puede utilizar una identidad administrada con el rol <strong>Azure Event Hubs Data Receiver</strong> y el uso <code>DataConnection</code> permitido en ADX.</li>
+            <li>No compartas claves y dedica un grupo de consumidores a cada conexión de ADX.</li>
           </ul>
-          <p class="section-note">La conectividad no concede permisos SQL. El responsable del entorno controla tanto la red como el acceso a los datos de monitorización.</p>
         </article>
-        <article class="topic-panel" data-slide="11">
-          <span class="card-number">11 / IDENTIDAD Y PERMISOS</span><h3>Acceso específico.<br>Privilegios limitados.</h3>
-          <p><strong>Microsoft Entra ID:</strong> el watcher usa su identidad administrada para iniciar sesión. Como alternativa, la autenticación SQL utiliza credenciales almacenadas en Key Vault.</p>
-          <p>En Azure SQL Database, la identidad necesita estos roles de servidor:</p>
-          <ul class="content-list role-list">
-            <li><code>##MS_ServerPerformanceStateReader##</code></li>
-            <li><code>##MS_DefinitionReader##</code></li>
-            <li><code>##MS_DatabaseConnector##</code></li>
+        <article class="topic-panel">
+          <span class="card-number">06 / ALCANCE Y VALIDACIÓN</span><h3>Comprueba cada eslabón</h3>
+          <ul class="content-list">
+            <li>Verifica la recepción en Event Hubs, la ingesta en ADX y el identificador de la base SQL de origen.</li>
+            <li>Las métricas básicas no sustituyen al detalle de consultas, esperas, bloqueos o deadlocks de watcher; algunas categorías de logs requieren configuración adicional.</li>
+            <li>El repositorio documenta la configuración manual, pero no despliega esta canalización.</li>
           </ul>
-          <p class="section-note">SQL Managed Instance requiere un conjunto distinto de permisos. El watcher valida el acceso y puede desconectarse si faltan permisos o sobran privilegios; no le concedas acceso general a datos de negocio.</p>
         </article>
       </div>
-      <aside class="session-note"><strong>Material de la sesión, no una promesa de disponibilidad.</strong> La presentación describe Database watcher en preview. Microsoft anuncia su retirada para el 30 de abril de 2027 y la transición a Database Hub en Microsoft Fabric. Consulta el <a href="https://learn.microsoft.com/azure/azure-sql/database-watcher-overview">estado del servicio, los límites y los costes actuales</a> antes de preparar el entorno.</aside>
+      <aside class="session-note"><strong>Prepara el flujo paso a paso.</strong> Consulta la <a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/docs/telemetria-azure-sql-event-hubs-adx.md">guía de Azure SQL, Event Hubs y ADX</a> para configurar una base de datos individual, la conexión y las consultas de validación.</aside>
     </section>
 
     <section id="sre-agent" class="section" aria-labelledby="sre-title" data-slide="12">
@@ -168,13 +156,13 @@
       <article class="topic-panel">
         <span class="card-number">ARQUITECTURA / ERRORES DEL LABORATORIO</span>
         <h3>De las BBDD a la investigación con evidencias</h3>
-        <img class="lab-map" src="assets/sre-agent-architecture.png" alt="Diagrama del laboratorio: dos bases de datos con errores ilustrativos envían telemetría a Azure SQL Database watcher y Azure Data Explorer. Azure SRE Agent consulta ADX en modo de solo lectura y entrega un informe al equipo, sin remediar.">
-        <p class="section-note">Los errores son escenarios de prueba, no telemetría real. SRE Agent consulta la telemetría recopilada en ADX; no se conecta directamente a las BBDD del laboratorio.</p>
+        <img class="lab-map" src="assets/sre-agent-architecture.png" alt="Diagrama de la arquitectura anterior: dos bases de datos con errores ilustrativos envían telemetría a Azure SQL Database watcher y Azure Data Explorer. Azure SRE Agent consulta ADX en modo de solo lectura y entrega un informe al equipo, sin remediar.">
+        <p class="section-note">Los errores son escenarios de prueba, no telemetría real. El diagrama muestra el flujo anterior con watcher; la arquitectura objetivo enviará la telemetría a ADX mediante Event Hubs.</p>
       </article>
       <article class="topic-panel">
         <span class="card-number">CONFIGURACIÓN / LABORATORIO AZURE SQL</span>
         <h3>Configura el agente para investigar la telemetría</h3>
-        <p>El material del repositorio guía la conexión de Azure SRE Agent con Azure Data Explorer, la creación de una skill para comparar señales de Database watcher con una baseline y la captura de resultados. La plantilla de perfil es documentación local: no aprovisiona recursos ni configura un agente remoto.</p>
+        <p>Las guías actuales conectan Azure SRE Agent con Azure Data Explorer y comparan señales del esquema heredado de Database watcher con una baseline. Habrá que adaptar ese análisis al esquema de la telemetría enviada mediante Event Hubs. La plantilla de perfil es documentación local: no aprovisiona recursos ni configura un agente remoto.</p>
         <ul class="content-list">
           <li><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sre-agent/README.md">Guía de configuración y análisis de baseline</a></li>
           <li><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sre-agent/step-by-step.md">Paso a paso en el portal de Azure SRE Agent</a></li>
@@ -200,17 +188,18 @@
       <div class="section-heading"><p class="eyebrow">HAZLO TÚ</p><h2 id="lab-title">De cero a tu primer bloqueo.</h2><p>Dos servidores Azure SQL. Una base de datos por servidor. Datos de ejemplo AdventureWorksLT para replicar la sesión.</p></div>
       <article class="topic-panel" aria-labelledby="topology-title">
         <h3 id="topology-title">El mapa del laboratorio</h3>
-        <img class="lab-map" src="assets/img_labmap.png" alt="Diagrama del laboratorio: dos servidores Azure SQL envían telemetría a Azure SQL Database watcher, que la ingiere en un clúster de Azure Data Explorer.">
+        <img class="lab-map" src="assets/img_labmap.png" alt="Arquitectura objetivo: dos servidores Azure SQL envían telemetría mediante Diagnostic settings a Azure Event Hubs, desde donde se ingiere en Azure Data Explorer.">
         <div class="topic-grid">
           <div><h4>SQLServer01</h4><p>Servidor lógico de Azure SQL con una base de datos de laboratorio y los datos de ejemplo <strong>AdventureWorksLT</strong>.</p></div>
           <div><h4>SQLServer02</h4><p>Segundo servidor lógico de Azure SQL con una base de datos de laboratorio y los datos de ejemplo <strong>AdventureWorksLT</strong>.</p></div>
         </div>
-        <p>Las bases de datos de ambos servidores se añadirán como destinos a <strong>Azure SQL Database watcher</strong>. El watcher recopilará su telemetría y la almacenará en una base de datos de un <strong>clúster de Azure Data Explorer (ADX)</strong>, del que depende la monitorización de este laboratorio. ADX almacena la telemetría, no las bases de datos AdventureWorksLT.</p>
+        <p><strong>Azure SQL Database watcher está deprecado.</strong> La arquitectura objetivo enviará la telemetría de ambos servidores mediante Diagnostic settings y Event Hubs a una base de datos de <strong>Azure Data Explorer (ADX)</strong>, que almacena telemetría y no las bases de datos AdventureWorksLT. El repositorio no configura automáticamente esta ingestión.</p>
         <p><strong>SalesLT es un esquema dentro de cada base de datos.</strong> Por ejemplo, <code>SalesLT.Customer</code> es la tabla <code>Customer</code> de ese esquema; no es el nombre de la base de datos. AdventureWorksLT ya incluye el esquema y las tablas de ejemplo de JMeter. Los scripts de estrés añaden sus propias tablas y procedimientos a <code>SalesLT</code>.</p>
         <p class="section-note">Configura las conexiones con el endpoint real y el nombre de la base de datos del destino elegido. Las conexiones de un escenario de bloqueo o deadlock deben apuntar a la misma base de datos del mismo servidor: SQLServer01 y SQLServer02 son destinos independientes.</p>
       </article>
       <ol class="steps">
-        <li><div><h3>Prepara el terreno</h3><p>Prepara las dos bases de datos aisladas con datos de ejemplo AdventureWorksLT. Crea el clúster Azure Data Explorer y su base de datos de almacenamiento, configura Database watcher con ese almacén y añade las bases de datos de SQLServer01 y SQLServer02 como destinos. Verifica la conectividad y los permisos de recopilación e ingestión. Elige un destino y conecta con SSMS o VS Code con MSSQL y permisos para crear objetos: estos scripts no despliegan recursos ni monitorización.</p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#requisitos">Consultar requisitos →</a></div></li>
+        <li><div><h3>Prepara el terreno</h3><p>Prepara las dos bases de datos aisladas con datos de ejemplo AdventureWorksLT. Elige un destino SQL y conecta con SSMS o VS Code con MSSQL y permisos para crear objetos.</p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#requisitos">Consultar requisitos →</a></div></li>
+        <li><div><h3>Crea y configura Event Hubs</h3><p>Crea un namespace en la misma región que la base SQL y el Event Hub <code>sql-metrics</code>. Para empezar en el laboratorio puedes usar Basic, con dos particiones, un día de retención y <code>$Default</code> reservado para ADX. Configura la política de acceso para Azure Monitor.</p><p>Activa las métricas en Diagnostic settings de cada base de datos y selecciona el Event Hub como destino. Después configura la identidad administrada y la conexión de ingesta de ADX. Los scripts del repositorio no crean estos recursos.</p><p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/docs/telemetria-azure-sql-event-hubs-adx.md#3-crear-azure-event-hubs">Crear el Event Hub y configurar el acceso →</a><br><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/docs/telemetria-azure-sql-event-hubs-adx.md#4-configurar-diagnostic-settings-en-la-base-sql">Configurar Diagnostic settings y ADX →</a></p></div></li>
         <li><div><h3>Crea tablas y procedimientos</h3><p>Confirma el servidor y la base de datos: AdventureWorksLT ya incluye el esquema <code>SalesLT</code>. Ejecuta primero el script combinado de tablas de estrés y después el de procedimientos en cada base de datos donde vayas a generar esa carga. Crear tablas elimina los datos anteriores de las tablas de demostración.</p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#1-preparar-la-base-de-datos">Preparar la base de datos →</a></div></li>
         <li><div><h3>Abre dos conexiones independientes</h3><p>Ejecuta A y, antes de que termine, ejecuta B en la misma base de datos.</p>
           <div class="snippet-grid">
@@ -250,11 +239,11 @@
       <div class="resource-grid">
         <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md"><span>GUÍA PASO A PASO</span><h3>Laboratorio SQL <span aria-hidden="true">↗</span></h3><p>Tablas, procedimientos, diagnóstico y limpieza.</p></a>
         <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/loadtesting/README.md"><span>PRUEBAS DE CARGA</span><h3>JMeter + Azure <span aria-hidden="true">↗</span></h3><p>Planes, secretos, drivers y autenticación.</p></a>
-        <a class="resource" href="https://learn.microsoft.com/azure/azure-sql/database-watcher-overview"><span>MICROSOFT LEARN</span><h3>Database watcher <span aria-hidden="true">↗</span></h3><p>Conceptos y documentación oficial del servicio.</p></a>
+        <a class="resource" href="https://learn.microsoft.com/azure/event-hubs/event-hubs-about"><span>MICROSOFT LEARN</span><h3>Azure Event Hubs <span aria-hidden="true">↗</span></h3><p>Conceptos y documentación oficial del servicio.</p></a>
       </div>
       <div class="closing"><h2>La mejor demo es la que<br><span class="gradient-text">puedes repetir.</span></h2><a class="button button-primary" href="https://github.com/jorgeperona/AzureDbWatcher-Demo">Abrir el repositorio <span aria-hidden="true">↗</span></a></div>
     </section>
   </main>
-  <footer><span>AzureDbWatcher-Demo / Una sesión de <a href="https://sessionize.com/jorgeperona/">Jorge Perona Puro</a></span><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo">Código y documentación en GitHub ↗</a></footer>
+  <footer><span>Azure SQL telemetry lab / Una sesión de <a href="https://sessionize.com/jorgeperona/">Jorge Perona Puro</a></span><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo">Código y documentación en GitHub ↗</a></footer>
 </body>
 </html>
