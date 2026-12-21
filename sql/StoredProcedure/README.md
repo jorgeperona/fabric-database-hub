@@ -1,6 +1,6 @@
 # Procedimientos de estrés
 
-[English](README.en.md) | [Guía del laboratorio](../README.md)
+[Guía del laboratorio](../README.md)
 
 Crea primero las [tablas necesarias](../CreateTable/README.md). Ejecuta [Create_All_StoredProcedures.sql](Create_All_StoredProcedures.sql) para instalar los cinco procedimientos o utiliza sus ficheros individuales. Todos usan `CREATE OR ALTER PROCEDURE`: una nueva ejecución actualiza su definición, sin restablecer los datos.
 

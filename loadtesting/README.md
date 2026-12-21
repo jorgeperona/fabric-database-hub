@@ -1,7 +1,5 @@
 # Pruebas de carga con Azure Load Testing
 
-[English](README.en.md)
-
 Esta carpeta contiene planes Apache JMeter para generar carga contra Azure SQL Database mediante Azure Load Testing. Las pruebas ejecutan consultas de lectura y algunas también insertan filas en `SalesLT.Customer`.
 
 > **Solo para bases de datos de laboratorio.** Las pruebas pueden generar carga intensa, aumentar los costes y dejar filas de prueba en la base de datos. Confirma el servidor y la base de datos antes de cada ejecución. Empieza con una carga reducida y detén la prueba si afecta a otros usuarios.

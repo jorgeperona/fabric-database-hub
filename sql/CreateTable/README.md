@@ -1,6 +1,6 @@
 # Tablas de demostración
 
-[English](README.en.md) | [Guía del laboratorio](../README.md)
+[Guía del laboratorio](../README.md)
 
 Estos scripts crean y rellenan las tablas utilizadas por los procedimientos de estrés. El esquema `SalesLT` debe existir previamente.
 

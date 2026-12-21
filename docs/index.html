@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Laboratorio de telemetría Azure SQL: envío a Azure Data Explorer mediante Event Hubs, Azure SRE Agent y pruebas de carga con SQL y JMeter.">
+  <meta name="description" content="Laboratorio de telemetría Azure SQL: carga en dos bases con Elastic Job Agent, análisis en Azure Data Explorer y JMeter como alternativa.">
   <meta name="theme-color" content="#080e20">
   <title>Azure SQL telemetry · Laboratorio en directo</title>
   <link rel="stylesheet" href="assets/styles.css">
@@ -28,12 +28,12 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> LABORATORIO / DEMO EN DIRECTO</p>
         <h1 id="hero-title">Tu base de datos<br>tiene algo que<br><span class="gradient-text">contarte.</span></h1>
-        <p class="hero-description">Provoca el bloqueo. Encuentra la señal. Explica la causa.<br>Explora el envío de telemetría mediante <strong>Event Hubs</strong> a <strong>Azure Data Explorer</strong> y cómo <strong>Azure SRE Agent</strong> ayuda a investigar incidentes.</p>
+        <p class="hero-description">Provoca el bloqueo. Encuentra la señal. Explica la causa.<br>Genera carga en dos bases con <strong>Elastic Job Agent</strong>, explora la telemetría mediante <strong>Event Hubs</strong> y <strong>Azure Data Explorer</strong>, e investiga con <strong>Azure SRE Agent</strong>.</p>
         <div class="actions">
           <a class="button button-primary" href="#laboratorio">Empezar el laboratorio <span aria-hidden="true">→</span></a>
           <a class="button button-secondary" href="https://github.com/jorgeperona/AzureDbWatcher-Demo">Ver el código <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="hero-note">T-SQL · Apache JMeter · Azure Load Testing</p>
+        <p class="hero-note">Elastic Job Agent · T-SQL · JMeter opcional</p>
       </div>
       <div class="demo-window" aria-label="Ejemplo ilustrativo de un escenario de bloqueo, no telemetría real">
         <div class="window-bar"><span class="window-dots" aria-hidden="true">● ● ●</span><span>blocking-lab.sql</span><span class="window-tag">DEMO</span></div>
@@ -179,7 +179,7 @@
         <article class="card"><span class="card-number">01 / BLOCKING</span><h3>El bloqueo que se queda</h3><p>Una sesión retiene una fila. Otra intenta actualizarla. Sigue la espera hasta el timeout.</p><div class="tags"><span>2 conexiones</span><span>LCK_M_*</span></div><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#bloqueo-prolongado-y-timeout">Explorar bloqueos <span aria-hidden="true">→</span></a></article>
         <article class="card"><span class="card-number">02 / DEADLOCKS</span><h3>Cuando nadie puede seguir</h3><p>Actualizaciones concurrentes sobre filas compartidas. Busca los ciclos de bloqueo y confirma los eventos.</p><div class="tags"><span>Concurrencia</span><span>Error 1205</span></div><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#deadlocks">Explorar deadlocks <span aria-hidden="true">→</span></a></article>
         <article class="card"><span class="card-number">03 / CPU + I/O</span><h3>Sube la presión</h3><p>Bloqueos de tabla, actualizaciones y cálculos. Compara la contención, CPU y E/S con tu línea base.</p><div class="tags"><span>TABLOCKX</span><span>5.000 filas</span></div><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#bloqueo-de-tabla-y-carga-de-cpues">Explorar carga SQL <span aria-hidden="true">→</span></a></article>
-        <article class="card"><span class="card-number">04 / LOAD TESTING</span><h3>De una sesión a muchas</h3><p>Planes JMeter para Azure Load Testing. Valida la autenticación y aumenta la carga de forma gradual.</p><div class="tags"><span>JMeter</span><span>JDBC</span></div><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/loadtesting/README.md">Explorar JMeter <span aria-hidden="true">→</span></a></article>
+        <article class="card"><span class="card-number">04 / ELASTIC JOBS</span><h3>Carga en ambas bases</h3><p>Elastic Job Agent coordina sesiones de deadlocks y CPU/E/S en las dos bases. JMeter con Azure Load Testing permanece como alternativa opcional.</p><div class="tags"><span>Elastic Job Agent</span><span>JMeter opcional</span></div><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/elastic-jobs/README.md">Explorar Elastic Jobs <span aria-hidden="true">→</span></a></article>
       </div>
       <p class="section-note">La concurrencia favorece los deadlocks, pero no los garantiza. La carga tampoco garantiza saturación ni E/S física elevada.</p>
     </section>
@@ -195,13 +195,15 @@
         </div>
         <p><strong>Azure SQL Database watcher está deprecado.</strong> La arquitectura objetivo enviará la telemetría de ambos servidores mediante Diagnostic settings y Event Hubs a una base de datos de <strong>Azure Data Explorer (ADX)</strong>, que almacena telemetría y no las bases de datos AdventureWorksLT. El repositorio no configura automáticamente esta ingestión.</p>
         <p><strong>SalesLT es un esquema dentro de cada base de datos.</strong> Por ejemplo, <code>SalesLT.Customer</code> es la tabla <code>Customer</code> de ese esquema; no es el nombre de la base de datos. AdventureWorksLT ya incluye el esquema y las tablas de ejemplo de JMeter. Los scripts de estrés añaden sus propias tablas y procedimientos a <code>SalesLT</code>.</p>
+        <p><strong>Elastic Job Agent es el generador principal de carga.</strong> La infraestructura Bicep despliega sus recursos de control y los scripts SQL configuran jobs que apuntan a ambas bases existentes. Los jobs se crean deshabilitados y requieren validación y activación explícita.</p>
         <p class="section-note">Configura las conexiones con el endpoint real y el nombre de la base de datos del destino elegido. Las conexiones de un escenario de bloqueo o deadlock deben apuntar a la misma base de datos del mismo servidor: SQLServer01 y SQLServer02 son destinos independientes.</p>
       </article>
       <ol class="steps">
         <li><div><h3>Prepara el terreno</h3><p>Prepara las dos bases de datos aisladas con datos de ejemplo AdventureWorksLT. Elige un destino SQL y conecta con SSMS o VS Code con MSSQL y permisos para crear objetos.</p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#requisitos">Consultar requisitos →</a></div></li>
         <li><div><h3>Crea y configura Event Hubs</h3><p>Crea un namespace en la misma región que la base SQL y el Event Hub <code>sql-metrics</code>. Para empezar en el laboratorio puedes usar Basic, con dos particiones, un día de retención y <code>$Default</code> reservado para ADX. Configura la política de acceso para Azure Monitor.</p><p>Activa las métricas en Diagnostic settings de cada base de datos y selecciona el Event Hub como destino. Después configura la identidad administrada y la conexión de ingesta de ADX. Los scripts del repositorio no crean estos recursos.</p><p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/docs/telemetria-azure-sql-event-hubs-adx.md#3-crear-azure-event-hubs">Crear el Event Hub y configurar el acceso →</a><br><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/docs/telemetria-azure-sql-event-hubs-adx.md#4-configurar-diagnostic-settings-en-la-base-sql">Configurar Diagnostic settings y ADX →</a></p></div></li>
-        <li><div><h3>Crea tablas y procedimientos</h3><p>Confirma el servidor y la base de datos: AdventureWorksLT ya incluye el esquema <code>SalesLT</code>. Ejecuta primero el script combinado de tablas de estrés y después el de procedimientos en cada base de datos donde vayas a generar esa carga. Crear tablas elimina los datos anteriores de las tablas de demostración.</p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#1-preparar-la-base-de-datos">Preparar la base de datos →</a></div></li>
-        <li><div><h3>Abre dos conexiones independientes</h3><p>Ejecuta A y, antes de que termine, ejecuta B en la misma base de datos.</p>
+        <li><div><h3>Crea tablas y procedimientos</h3><p>Confirma cada servidor y base de datos: AdventureWorksLT ya incluye el esquema <code>SalesLT</code>. Ejecuta primero el script combinado de tablas de estrés y después el de procedimientos en ambas bases. Crear tablas elimina los datos anteriores de las tablas de demostración.</p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md#1-preparar-la-base-de-datos">Preparar las bases de datos →</a></div></li>
+        <li><div><h3>Despliega y configura Elastic Job Agent</h3><p>Despliega los recursos de control con Bicep, configura la conectividad y los permisos e instala los jobs SQL. Cada ciclo lanza dos sesiones de deadlocks y una de CPU/E/S en cada base; el coordinador puede programarse cada dos horas. Valida primero con pocas iteraciones: la instalación no activa la carga.</p><p><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/infra/README.md">Desplegar la infraestructura →</a><br><a href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/elastic-jobs/README.md">Configurar, validar y detener los jobs →</a></p></div></li>
+        <li><div><h3>Prueba manualmente un bloqueo</h3><p>Como escenario complementario, abre dos conexiones independientes. Ejecuta A y, antes de que termine, ejecuta B en la misma base de datos.</p>
           <div class="snippet-grid">
             <div class="snippet"><span>CONEXIÓN A</span><pre><code>EXEC SalesLT.GenerateLongBlock
   @Id = 1, @HoldSeconds = 30;</code></pre></div>
@@ -213,7 +215,7 @@
       </ol>
     </section>
 
-    <aside class="safety" aria-labelledby="safety-title"><span class="safety-icon" aria-hidden="true">!</span><div><h2 id="safety-title">Rompe cosas. Pero solo en el laboratorio.</h2><p>Estas pruebas modifican datos, pueden dejar transacciones abiertas y generar costes. Empieza con poca carga, registra una línea base y comprueba las conexiones al terminar. No uses producción. Los planes JMeter pueden insertar filas y requieren sus propias tablas de ejemplo.</p></div></aside>
+    <aside class="safety" aria-labelledby="safety-title"><span class="safety-icon" aria-hidden="true">!</span><div><h2 id="safety-title">Rompe cosas. Pero solo en el laboratorio.</h2><p>Estas pruebas modifican datos, pueden dejar transacciones abiertas y generar costes. Empieza con poca carga, registra una línea base y detén el coordinador y sus workers según la guía. Comprueba las conexiones al terminar. No uses producción. Los planes opcionales de JMeter pueden insertar filas y requieren sus propias tablas de ejemplo.</p></div></aside>
 
     <section id="autor" class="section" aria-labelledby="author-title">
       <div class="section-heading"><p class="eyebrow">QUIÉN ESTÁ DETRÁS DE LA SESIÓN</p><h2 id="author-title">Compartir también es<br><span class="gradient-text">parte de la tecnología.</span></h2></div>
@@ -235,10 +237,12 @@
     </section>
 
     <section id="recursos" class="section" aria-labelledby="resources-title">
-      <div class="section-heading"><p class="eyebrow">LLÉVATE LA DEMO</p><h2 id="resources-title">Todo listo para seguir explorando.</h2><p>Guías en español e inglés, scripts y planes de carga en el repositorio.</p></div>
+      <div class="section-heading"><p class="eyebrow">LLÉVATE LA DEMO</p><h2 id="resources-title">Todo listo para seguir explorando.</h2><p>Guías en español, scripts y planes de carga en el repositorio.</p></div>
       <div class="resource-grid">
         <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/README.md"><span>GUÍA PASO A PASO</span><h3>Laboratorio SQL <span aria-hidden="true">↗</span></h3><p>Tablas, procedimientos, diagnóstico y limpieza.</p></a>
-        <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/loadtesting/README.md"><span>PRUEBAS DE CARGA</span><h3>JMeter + Azure <span aria-hidden="true">↗</span></h3><p>Planes, secretos, drivers y autenticación.</p></a>
+        <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/sql/elastic-jobs/README.md"><span>CARGA PRINCIPAL</span><h3>Elastic Job Agent <span aria-hidden="true">↗</span></h3><p>Jobs SQL para ambas bases, validación y parada.</p></a>
+        <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/infra/README.md"><span>INFRAESTRUCTURA COMO CÓDIGO</span><h3>Despliegue Bicep <span aria-hidden="true">↗</span></h3><p>Agente, identidad y recursos de control.</p></a>
+        <a class="resource" href="https://github.com/jorgeperona/AzureDbWatcher-Demo/blob/main/loadtesting/README.md"><span>ALTERNATIVA OPCIONAL</span><h3>JMeter + Azure <span aria-hidden="true">↗</span></h3><p>Planes, secretos, drivers y autenticación.</p></a>
         <a class="resource" href="https://learn.microsoft.com/azure/event-hubs/event-hubs-about"><span>MICROSOFT LEARN</span><h3>Azure Event Hubs <span aria-hidden="true">↗</span></h3><p>Conceptos y documentación oficial del servicio.</p></a>
       </div>
       <div class="closing"><h2>La mejor demo es la que<br><span class="gradient-text">puedes repetir.</span></h2><a class="button button-primary" href="https://github.com/jorgeperona/AzureDbWatcher-Demo">Abrir el repositorio <span aria-hidden="true">↗</span></a></div>

@@ -45,8 +45,7 @@ class PreparedJobsTests(unittest.TestCase):
         self.assertIn("@schedule_start_time = @FirstRunUtc", CONFIG)
         formula = "HOUR, DATEDIFF(HOUR, @ScheduleEpoch, SYSUTCDATETIME()) + 1, @ScheduleEpoch"
         self.assertIn(formula, CONFIG)
-        for document in ("README.md", "README.en.md"):
-            self.assertIn(formula, (HERE / document).read_text())
+        self.assertIn(formula, (HERE / "README.md").read_text())
         epoch = datetime(2000, 1, 1)
         for now in (
             datetime(2026, 11, 6, 3, 53),
@@ -130,11 +129,10 @@ class PreparedJobsTests(unittest.TestCase):
         self.assertIn("last_message", monitor)
 
     def test_new_documentation_links_resolve(self):
-        for language in ("README.md", "README.en.md"):
-            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", (HERE / language).read_text()):
-                if "://" not in target:
-                    with self.subTest(document=language, target=target):
-                        self.assertTrue((HERE / target.split("#")[0]).exists())
+        for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", (HERE / "README.md").read_text()):
+            if "://" not in target:
+                with self.subTest(target=target):
+                    self.assertTrue((HERE / target.split("#")[0]).exists())
 
 
 if __name__ == "__main__":
