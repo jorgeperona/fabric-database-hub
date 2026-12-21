@@ -33,8 +33,7 @@ configuración de Azure.
    incluye el esquema del almacén.
 4. Crea una custom skill llamada `azure-sql-watcher-baseline`. Copia como
    contenido el archivo
-   [`skills/azure-sql-baseline.md`](skills/azure-sql-baseline.md)
-   o su [versión en inglés](skills/azure-sql-baseline.en.md). Usa como
+   [`skills/azure-sql-baseline.md`](skills/azure-sql-baseline.md). Usa como
    descripción: `Compara telemetría de Azure SQL Database watcher en ADX con
    una baseline previa y reporta anomalías con evidencias, sin remediar.`
 5. Completa los valores del perfil

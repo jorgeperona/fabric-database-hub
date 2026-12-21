@@ -1,6 +1,6 @@
 # Estrés recurrente cada dos horas con Elastic Jobs
 
-[English](README.en.md) | [Laboratorio SQL](../README.md)
+[Laboratorio SQL](../README.md)
 
 **Preparación solamente: no se han creado recursos ni activado carga en Azure.**
 Los scripts crean cuatro jobs con sus programaciones **deshabilitadas**. No necesitan

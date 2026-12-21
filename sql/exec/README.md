@@ -1,6 +1,6 @@
 # Ejecución y diagnóstico
 
-[English](README.en.md) | [Guía del laboratorio](../README.md)
+[Guía del laboratorio](../README.md)
 
 Antes de ejecutar carga, prepara las [tablas](../CreateTable/README.md) y los [procedimientos](../StoredProcedure/README.md), confirma la base de datos de destino y configura la monitorización.
 

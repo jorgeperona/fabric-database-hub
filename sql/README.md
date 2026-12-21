@@ -1,7 +1,5 @@
 # Laboratorio de estrés SQL
 
-[English](README.en.md)
-
 Laboratorio para provocar contención, bloqueos prolongados, deadlocks y carga de CPU/E/S en una base de datos de pruebas, y observar la respuesta de la monitorización, por ejemplo, Azure SQL Database watcher. Estos scripts no despliegan recursos ni configuran la monitorización. La carpeta `loadtesting` queda fuera de esta guía.
 
 > **Solo para un entorno de laboratorio aislado.** Los scripts modifican datos, pueden consumir recursos y generar costes. Los scripts de creación de tablas eliminan las tablas de demostración existentes y sus datos. No ejecutarlos en producción.
