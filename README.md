@@ -1,26 +1,30 @@
-# Fabric Database Hub · Laboratorio
+# Database Explorer · Laboratorio
 
 [Ver la página del laboratorio en GitHub Pages](https://jorgeperona.github.io/fabric-database-hub/)
 
-Este repositorio es el punto de partida para adaptar el laboratorio de Azure SQL Database watcher a **Fabric Database Hub**. El objetivo es explorar el inventario de bases de datos y la información de rendimiento disponible desde el hub, mientras se relaciona la actividad de una base de datos de pruebas con lo que muestra la experiencia de monitorización.
+Este repositorio adapta el laboratorio de Azure SQL Database watcher para enviar telemetría de las bases de datos a **DB Explorer** mediante **Azure Monitor diagnostic settings** y **Azure Event Hubs**. El flujo previsto es:
 
-> **Cambio de enfoque:** Azure SQL Database watcher ya no es la tecnología objetivo de este laboratorio. Fabric Database Hub no debe tratarse como una migración directa del watcher: las funciones, requisitos y recursos compatibles son distintos. Consulta siempre la documentación oficial actual antes de preparar el entorno.
+```text
+Bases de datos → Diagnostic settings → Azure Event Hubs → DB Explorer
+```
+
+No se utilizará Fabric Data Explorer como destino. La configuración de Event Hubs y la conexión/ingesta en DB Explorer son pasos distintos que deben configurarse para que la telemetría llegue al destino.
 
 ## Antes de empezar
 
-- Lee [Fabric Database Hub](https://learn.microsoft.com/es-es/fabric/database/hub/overview) y la guía oficial para [supervisar bases de datos SQL](https://learn.microsoft.com/es-es/fabric/database/hub/monitor-sql).
-- Comprueba en la documentación qué tipos de base de datos aparecen en el inventario y cuáles tienen datos de rendimiento disponibles. La disponibilidad puede variar según el recurso y el estado de la versión preliminar.
-- Usa únicamente una base de datos aislada para pruebas. Las cargas y transacciones de laboratorio pueden causar bloqueos, degradar el rendimiento y generar costes; no las ejecutes en producción.
-- No asumas que los pasos, permisos, almacenes de telemetría o dashboards de Azure SQL Database watcher se trasladan a Fabric Database Hub.
+- Consulta la documentación de [exportación de telemetría de Azure SQL mediante diagnostic settings](https://learn.microsoft.com/azure/azure-sql/database/metrics-diagnostic-telemetry-logging-streaming-export-configure) y revisa qué categorías están disponibles para cada recurso.
+- Configura un Event Hub como destino de los diagnostic settings y prepara DB Explorer para leer o ingerir los eventos desde ese Event Hub.
+- Ten en cuenta que diagnostic settings solo exporta las categorías de logs y métricas que el servicio admite; no es una copia completa de la base de datos ni garantiza que toda la información de rendimiento esté disponible.
+- Usa únicamente bases de datos no productivas para las pruebas. Las cargas pueden causar bloqueos, degradar el servicio y generar costes.
 
 ## Recorrido previsto
 
-1. Revisa los requisitos de acceso y habilitación del hub en tu tenant de Fabric.
-2. Añade o localiza un recurso SQL compatible y verifica qué datos de monitorización están disponibles.
-3. Genera actividad controlada en una base de datos no productiva cuando los materiales del laboratorio estén disponibles.
-4. Correlaciona el intervalo de actividad con la información que presenta Database Hub y consulta la documentación oficial para interpretar sus límites.
+1. Identifica las bases de datos y las categorías de telemetría que quieres observar.
+2. Crea o selecciona un Event Hub y configura los diagnostic settings de cada recurso para enviar allí las categorías elegidas.
+3. Configura la conexión desde DB Explorer al Event Hub y valida que los eventos se reciben e interpretan correctamente.
+4. Genera actividad controlada en bases de datos no productivas y correlaciona el intervalo con los datos que aparecen en DB Explorer.
 
-Este repositorio aún no incluye los scripts SQL ni los planes de carga del laboratorio. La documentación y la página de GitHub Pages se irán actualizando a medida que se adapten esos materiales.
+Este repositorio aún no incluye los scripts SQL ni los planes de carga del laboratorio. La documentación y la página de GitHub Pages se irán actualizando conforme se adapten esos materiales al nuevo flujo.
 
 ## GitHub Pages
 

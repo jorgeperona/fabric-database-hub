@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Guía de adaptación del laboratorio de Azure SQL Database watcher a Fabric Database Hub.">
+  <meta name="description" content="Laboratorio de telemetría de bases de datos mediante diagnostic settings, Azure Event Hubs y DB Explorer.">
   <meta name="theme-color" content="#111827">
-  <title>Fabric Database Hub · Laboratorio</title>
+  <title>DB Explorer · Laboratorio</title>
   <style>
     :root {
       color-scheme: dark;
@@ -117,30 +117,30 @@
 <body>
   <header>
     <div class="wrap">
-      <div class="eyebrow">Laboratorio · Microsoft Fabric</div>
-      <h1>Fabric Database Hub</h1>
-      <p class="lead">Adaptación del laboratorio de Azure SQL Database watcher para explorar bases de datos y su monitorización desde Database Hub.</p>
+      <div class="eyebrow">Laboratorio · Telemetría de bases de datos</div>
+      <h1>DB Explorer</h1>
+      <p class="lead">Envía telemetría directamente desde tus bases de datos a DB Explorer mediante diagnostic settings y Azure Event Hubs.</p>
       <div class="links">
-        <a class="button" href="https://learn.microsoft.com/es-es/fabric/database/hub/overview">Documentación de Database Hub</a>
-        <a class="button" href="https://learn.microsoft.com/es-es/fabric/database/hub/monitor-sql">Supervisar bases de datos SQL</a>
+        <a class="button" href="https://learn.microsoft.com/azure/azure-sql/database/metrics-diagnostic-telemetry-logging-streaming-export-configure">Exportar telemetría de Azure SQL</a>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="notice" aria-labelledby="cambio">
-      <h2 id="cambio">Un cambio de enfoque, no una migración directa</h2>
-      <p>Azure SQL Database watcher ya no es la tecnología objetivo de este laboratorio. Fabric Database Hub tiene sus propios requisitos y capacidades: no presupongas que las configuraciones, los datos de telemetría o los pasos del watcher anterior se trasladan tal cual.</p>
-      <p>Database Hub está en versión preliminar según la documentación actual. La disponibilidad de vistas y métricas depende del tipo de recurso y puede cambiar; comprueba el alcance más reciente antes de cada sesión.</p>
+      <h2 id="cambio">Nuevo flujo de telemetría</h2>
+      <p>Este laboratorio deja atrás Azure SQL Database watcher y no utilizará Fabric Data Explorer. La ruta de datos será:</p>
+      <p><strong>Bases de datos → Diagnostic settings → Azure Event Hubs → DB Explorer</strong></p>
+      <p>Los diagnostic settings exportan las categorías de logs y métricas que admite cada servicio; no envían el contenido completo de las bases de datos ni garantizan que todas las métricas estén disponibles.</p>
     </section>
 
     <section aria-labelledby="recorrido">
       <h2 id="recorrido">Recorrido del laboratorio</h2>
       <ol>
-        <li>Consulta los requisitos oficiales de acceso y habilitación de Database Hub en tu tenant.</li>
-        <li>Localiza un recurso SQL compatible y verifica qué información de rendimiento ofrece el hub para ese recurso.</li>
-        <li>Cuando estén disponibles los materiales de carga, genera actividad controlada en una base de datos aislada.</li>
-        <li>Compara el intervalo de actividad con lo que muestra Database Hub y contrasta tus conclusiones con la documentación.</li>
+        <li>Identifica los recursos de base de datos y las categorías de telemetría que quieres recoger.</li>
+        <li>Configura un Event Hub y selecciona ese destino en los diagnostic settings de cada recurso.</li>
+        <li>Configura DB Explorer para leer o ingerir eventos desde Event Hubs y valida que llegan correctamente.</li>
+        <li>Cuando estén disponibles los materiales de carga, genera actividad controlada en bases de datos no productivas y examina los eventos en DB Explorer.</li>
       </ol>
       <p>Los scripts SQL y los planes de carga aún no forman parte de este repositorio; se incorporarán conforme avance la adaptación del laboratorio.</p>
     </section>
@@ -153,7 +153,7 @@
 
   <footer>
     <div class="wrap">
-      <p>Consulta siempre la <a href="https://learn.microsoft.com/es-es/fabric/database/hub/overview">documentación oficial de Microsoft Fabric Database Hub</a> para conocer los requisitos y las funciones disponibles actualmente.</p>
+      <p>Consulta la <a href="https://learn.microsoft.com/azure/azure-sql/database/metrics-diagnostic-telemetry-logging-streaming-export-configure">documentación oficial de Azure SQL</a> para conocer las categorías de telemetría exportables y sus requisitos.</p>
     </div>
   </footer>
 </body>
