@@ -99,35 +99,6 @@ Registra una línea base antes de generar carga. Empieza con pocas iteraciones y
 
 **Importante para la demo:** el ejecutor global ejecuta los procedimientos en secuencia; no crea concurrencia. Los mensajes de los generadores no bastan para confirmar un deadlock. Revisa las advertencias de las guías antes del evento.
 
-## Web del evento · GitHub Pages
-
-La portada está en [`docs/index.html`](docs/index.html), con estilos propios, diseño adaptable y sin dependencias de compilación. Las guías y los scripts se enlazan al repositorio para que los asistentes puedan replicar la demo.
-
-### Contenido de la presentación
-
-La web presenta contenido HTML accesible sobre la arquitectura objetivo y adapta las diapositivas de Azure SRE Agent de la presentación de Data Saturday 2026:
-
-- **Event Hubs:** comunicación entre Azure Monitor y ADX, capacidad, costes, conectividad y permisos.
-- **12–15 · Azure SRE Agent:** gestión de incidentes, ciclo de detección y diagnóstico, mitigación, memoria, capacidades y límites.
-
-La canalización mediante Event Hubs requiere configuración manual; el repositorio no la despliega. Algunas guías y diagramas todavía describen la arquitectura anterior. El PowerPoint original no se publica como parte del sitio.
-
-### Publicación y personalización
-
-- **Dirección:** https://jorgeperona.github.io/AzureDbWatcher-Demo/
-- **Publicación:** [workflow de Pages](.github/workflows/pages.yml), al subir cambios a `main` en la web, este README o el propio workflow; también se puede lanzar desde **Actions → Deploy GitHub Pages → Run workflow**.
-- **Configuración:** en **Settings → Pages → Build and deployment**, selecciona **GitHub Actions** como origen.
-- **Contenido publicado:** únicamente `docs/`. Las imágenes de la web deben estar en `docs/assets/` y enlazarse desde la portada con rutas relativas como `assets/img_labmap.png`. No se copian SQL, JMX ni drivers al sitio, aunque son accesibles desde el repositorio público.
-- **Personalización:** edita la [portada](docs/index.html) y sus [estilos](docs/assets/styles.css). No necesita secretos ni credenciales de Azure.
-
-Para previsualizarla localmente con Python:
-
-```powershell
-python -m http.server 8000 --directory docs
-```
-
-Abre http://localhost:8000. La publicación inicial requiere que estos archivos estén en `main` y que el workflow termine correctamente.
-
 ## Autor de la sesión
 
 **[Jorge Perona Puro](https://sessionize.com/jorgeperona/)** · Microsoft MVP · Microsoft MCT · Azure Cloud Architect en Plain Concepts.
