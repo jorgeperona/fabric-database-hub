@@ -129,7 +129,8 @@
   <main class="wrap">
     <section class="notice" aria-labelledby="cambio">
       <h2 id="cambio">Nuevo flujo de telemetría</h2>
-      <p>Este laboratorio deja atrás Azure SQL Database watcher y no utilizará Fabric Data Explorer. La ruta de datos será:</p>
+      <p>Este laboratorio no usa <strong>Fabric Database Hub</strong> porque está en versión preliminar y, para este escenario, no muestra toda la información necesaria ni permite personalizar la monitorización como se requiere. Tampoco usa <strong>Azure SQL Database watcher</strong>, ya que está deprecated. Fabric Data Explorer tampoco es el destino de este flujo.</p>
+      <p>En su lugar, la ruta de telemetría será:</p>
       <p><strong>Bases de datos → Diagnostic settings → Azure Event Hubs → DB Explorer</strong></p>
       <p>Los diagnostic settings exportan las categorías de logs y métricas que admite cada servicio; no envían el contenido completo de las bases de datos ni garantizan que todas las métricas estén disponibles.</p>
     </section>

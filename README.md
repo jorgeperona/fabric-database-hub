@@ -8,7 +8,9 @@ Este repositorio adapta el laboratorio de Azure SQL Database watcher para enviar
 Bases de datos → Diagnostic settings → Azure Event Hubs → DB Explorer
 ```
 
-No se utilizará Fabric Data Explorer como destino. La configuración de Event Hubs y la conexión/ingesta en DB Explorer son pasos distintos que deben configurarse para que la telemetría llegue al destino.
+No se utilizará Fabric Data Explorer como destino. Tampoco se usará **Fabric Database Hub**: está en versión preliminar y, para las necesidades de este laboratorio, no muestra toda la información requerida ni permite personalizar la monitorización como se necesita. **Azure SQL Database watcher** tampoco es una opción porque está deprecated. Por eso el laboratorio enviará la telemetría directamente desde las bases de datos a DB Explorer mediante Event Hubs.
+
+La configuración de Event Hubs y la conexión/ingesta en DB Explorer son pasos distintos que deben configurarse para que la telemetría llegue al destino.
 
 ## Antes de empezar
 
