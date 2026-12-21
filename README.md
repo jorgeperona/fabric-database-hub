@@ -13,8 +13,8 @@ Material para una sesión práctica de telemetría de Azure SQL: provoca bloqueo
 ## El recorrido de la sesión
 
 ```text
-PREPARAR              GENERAR CARGA           OBSERVAR              EXPLICAR
-Tablas + SPs    -->    SQL / JMeter     -->    Métricas + esperas --> Causa y efecto
+PREPARAR                  GENERAR CARGA           OBSERVAR              EXPLICAR
+Tablas + SPs    -->    Elastic Job agent    -->    Métricas + esperas --> Causa y efecto
 ```
 
 | Escenario | Qué provocamos | Qué observar |
